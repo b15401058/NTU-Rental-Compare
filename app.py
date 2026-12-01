@@ -436,7 +436,8 @@ def go(page):
     st.session_state.page=page
 # Preserve preference widget values when their page is hidden.
 for key in st.session_state.get('preference_widget_keys', []):
-    if key in st.session_state: st.session_state[key]=st.session_state[key]
+    if key in st.session_state and not key.startswith('custom_del_'):
+        st.session_state[key]=st.session_state[key]
 st.radio('操作步驟',pages,key='page',horizontal=True)
 if st.session_state.page==pages[0]:
     st.subheader('新增房源')
@@ -474,7 +475,7 @@ elif st.session_state.page==pages[1]:
     before=set(st.session_state.keys())
     prefs=render_preference_settings()
     radius=st.slider('生活機能搜尋半徑（直線公尺）',100,1000,500,100,key='radius')
-    st.session_state.preference_widget_keys=[k for k in st.session_state if k.startswith(('ntu_','custom_','prox_','loc_')) or k in ('rent_budget_max','desired_amenities','radius')]
+    st.session_state.preference_widget_keys=[k for k in st.session_state if not k.startswith('custom_del_') and (k.startswith(('ntu_','custom_','prox_','loc_')) or k in ('rent_budget_max','desired_amenities','radius'))]
     st.button('下一步：比較結果',on_click=go,args=(pages[2],))
 else:
     prefs=st.session_state.get(_OUTPUT_KEY)
